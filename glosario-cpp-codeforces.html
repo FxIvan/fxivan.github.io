@@ -1,0 +1,2828 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>cp.cpp — Guía rápida de C++ para Codeforces</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0d14; --bg2:#0e131c; --panel:#0f141d; --card:#131926; --card2:#19202e;
+  --border:#212a3a; --border2:#2d3a52; --text:#e8ecf4; --muted:#8a96ac; --faint:#5b6678;
+  --accent:#ffb454; --accent2:#ffcf94; --accent-dim:rgba(255,180,84,.14);
+  --c-com:#5b6678; --c-kw:#ff7b72; --c-ty:#79c0ff; --c-str:#9ece6a;
+  --c-num:#d2a8ff; --c-fn:#e3b341; --c-bi:#56d4dd;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --sans:"Inter",system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg); color:var(--text); font-family:var(--sans);
+  font-size:15px; line-height:1.6; -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--accent-dim);color:var(--accent2)}
+a{color:inherit;text-decoration:none}
+
+/* ---------- Topbar ---------- */
+.topbar{
+  position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:18px;
+  padding:0 22px;height:60px;background:rgba(10,13,20,.82);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--border);
+}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-weight:700;
+  font-size:16px;letter-spacing:-.3px;white-space:nowrap}
+.brand .dot{color:var(--accent)}
+.brand .pp{color:var(--accent);font-weight:700}
+.brand-sub{color:var(--faint);font-weight:400;font-size:11.5px;font-family:var(--sans);
+  border-left:1px solid var(--border2);padding-left:12px;margin-left:2px}
+.search-wrap{flex:1;max-width:520px;position:relative}
+.search-wrap svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);
+  width:16px;height:16px;color:var(--faint);pointer-events:none}
+#search{
+  width:100%;height:38px;background:var(--card);border:1px solid var(--border);
+  border-radius:9px;color:var(--text);font-family:var(--mono);font-size:13.5px;
+  padding:0 64px 0 38px;transition:border-color .15s,box-shadow .15s;
+}
+#search::placeholder{color:var(--faint);font-family:var(--sans)}
+#search:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-dim)}
+.kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);display:flex;gap:4px}
+.kbd span{font-family:var(--mono);font-size:10.5px;color:var(--faint);background:var(--bg2);
+  border:1px solid var(--border);border-radius:5px;padding:2px 6px;line-height:1}
+.topbar-actions{display:flex;align-items:center;gap:8px;margin-left:auto}
+.tbtn{background:var(--card);border:1px solid var(--border);color:var(--muted);
+  font-family:var(--sans);font-size:12.5px;border-radius:8px;padding:8px 12px;cursor:pointer;
+  white-space:nowrap;transition:.15s}
+.tbtn:hover{border-color:var(--border2);color:var(--text)}
+.menu-toggle{display:none}
+
+/* ---------- Layout ---------- */
+.shell{display:grid;grid-template-columns:262px 1fr;max-width:1500px;margin:0 auto}
+.sidebar{
+  position:sticky;top:60px;align-self:start;height:calc(100vh - 60px);overflow-y:auto;
+  padding:20px 12px 60px;border-right:1px solid var(--border);
+}
+.sidebar::-webkit-scrollbar,.main::-webkit-scrollbar{width:10px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border);border-radius:8px;border:3px solid var(--bg)}
+.nav-label{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:1.2px;
+  color:var(--faint);padding:8px 12px 6px}
+.nav a{display:flex;align-items:center;gap:9px;padding:7px 12px;border-radius:8px;
+  color:var(--muted);font-size:13.5px;transition:.13s;border:1px solid transparent}
+.nav a:hover{background:var(--card);color:var(--text)}
+.nav a.active{background:var(--accent-dim);color:var(--accent2);border-color:rgba(255,180,84,.25)}
+.nav a .idx{font-family:var(--mono);font-size:11px;color:var(--faint);min-width:18px}
+.nav a.active .idx{color:var(--accent)}
+
+.main{min-width:0;padding:0 34px 120px}
+
+/* ---------- Hero ---------- */
+.hero{padding:44px 0 30px;border-bottom:1px solid var(--border);margin-bottom:30px}
+.hero .eyebrow{font-family:var(--mono);font-size:12px;color:var(--accent);letter-spacing:1px;
+  text-transform:uppercase;margin-bottom:14px}
+.hero h1{font-size:40px;line-height:1.1;font-weight:700;letter-spacing:-1.2px;max-width:16ch}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p{color:var(--muted);font-size:15.5px;margin-top:16px;max-width:60ch}
+.hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:32px;align-items:center}
+.editor{background:var(--bg2);border:1px solid var(--border);border-radius:12px;overflow:hidden;
+  box-shadow:0 24px 60px -30px rgba(0,0,0,.8)}
+.editor .bar{display:flex;align-items:center;gap:7px;padding:11px 14px;background:var(--panel);
+  border-bottom:1px solid var(--border)}
+.editor .bar i{width:11px;height:11px;border-radius:50%;display:inline-block}
+.editor .bar .f{font-family:var(--mono);font-size:11.5px;color:var(--faint);margin-left:8px}
+.editor pre{margin:0;padding:16px 18px;font-family:var(--mono);font-size:12.5px;line-height:1.7;
+  overflow-x:auto}
+.stats{display:flex;gap:26px;margin-top:26px;flex-wrap:wrap}
+.stats div{display:flex;flex-direction:column}
+.stats b{font-family:var(--mono);font-size:24px;color:var(--accent);font-weight:600}
+.stats span{font-size:12px;color:var(--faint)}
+
+/* ---------- Category sections ---------- */
+.cat{margin-bottom:46px;scroll-margin-top:78px}
+.cat-head{display:flex;align-items:baseline;gap:14px;padding-bottom:14px;margin-bottom:18px;
+  border-bottom:1px solid var(--border)}
+.cat-head .num{font-family:var(--mono);font-size:13px;color:var(--accent)}
+.cat-head h2{font-size:23px;font-weight:700;letter-spacing:-.5px}
+.cat-head .count{font-family:var(--mono);font-size:12px;color:var(--faint);margin-left:auto;
+  white-space:nowrap}
+.cat-note{color:var(--muted);font-size:14px;margin:-6px 0 18px;max-width:72ch}
+
+/* ---------- Concept card ---------- */
+.concept{background:var(--card);border:1px solid var(--border);border-radius:11px;
+  margin-bottom:12px;overflow:hidden;transition:border-color .15s}
+.concept:hover{border-color:var(--border2)}
+.concept.open{border-color:var(--border2)}
+.c-head{display:flex;align-items:center;gap:14px;padding:15px 18px;cursor:pointer;user-select:none}
+.c-head .tab{width:3px;align-self:stretch;background:var(--accent);border-radius:3px;opacity:.55;
+  margin:-2px 0;transition:.15s}
+.concept.open .c-head .tab{opacity:1}
+.c-title{font-family:var(--mono);font-size:15px;font-weight:600;color:var(--text);white-space:nowrap}
+.c-sig{font-family:var(--mono);font-size:12.5px;color:var(--c-bi);overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap;opacity:.9}
+.c-spacer{flex:1}
+.c-chev{color:var(--faint);transition:transform .2s;flex-shrink:0}
+.concept.open .c-chev{transform:rotate(90deg)}
+.c-body{display:none;padding:4px 18px 20px;border-top:1px solid var(--border)}
+.concept.open .c-body{display:block}
+
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;
+  margin:16px 0 18px}
+.meta-item .k{font-family:var(--mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.8px;
+  color:var(--accent);margin-bottom:4px;display:block}
+.meta-item .v{font-size:13.5px;color:var(--muted)}
+.rel{display:flex;flex-wrap:wrap;gap:6px}
+.rel code{font-family:var(--mono);font-size:11.5px;background:var(--bg2);border:1px solid var(--border);
+  color:var(--c-ty);padding:2px 8px;border-radius:6px}
+.desc{font-size:14.5px;color:var(--text);margin-top:4px}
+
+/* ---------- Code block ---------- */
+.ex{margin-top:16px}
+.ex-label{font-family:var(--mono);font-size:11px;color:var(--faint);text-transform:uppercase;
+  letter-spacing:.8px;margin-bottom:7px}
+.codebox{background:var(--bg2);border:1px solid var(--border);border-radius:10px;overflow:hidden;
+  margin-bottom:6px}
+.codebox-top{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;
+  background:var(--panel);border-bottom:1px solid var(--border)}
+.codebox-top .lang{font-family:var(--mono);font-size:11px;color:var(--faint);display:flex;
+  align-items:center;gap:7px}
+.codebox-top .lang i{width:8px;height:8px;border-radius:2px;background:var(--accent);display:inline-block}
+.copy{background:transparent;border:1px solid var(--border);color:var(--muted);font-family:var(--mono);
+  font-size:11px;border-radius:6px;padding:4px 10px;cursor:pointer;display:flex;align-items:center;
+  gap:6px;transition:.15s}
+.copy:hover{border-color:var(--accent);color:var(--accent)}
+.copy.done{color:var(--c-str);border-color:var(--c-str)}
+.codebox pre{margin:0;padding:15px 16px;font-family:var(--mono);font-size:12.8px;line-height:1.65;
+  overflow-x:auto;white-space:pre;tab-size:4}
+.codebox pre::-webkit-scrollbar{height:8px}
+.codebox pre::-webkit-scrollbar-thumb{background:var(--border2);border-radius:8px}
+.out{background:#0c0f17;border:1px solid var(--border);border-left:3px solid var(--c-str);
+  border-radius:0 8px 8px 0;padding:11px 14px;font-family:var(--mono);font-size:12.5px;
+  color:#cfe6b3;white-space:pre-wrap;line-height:1.55}
+.out .ol{font-size:10px;color:var(--faint);text-transform:uppercase;letter-spacing:.8px;
+  display:block;margin-bottom:5px;color:#6a8a4e}
+
+/* syntax tokens */
+.tok-com{color:var(--c-com);font-style:italic}
+.tok-kw{color:var(--c-kw)}
+.tok-ty{color:var(--c-ty)}
+.tok-str{color:var(--c-str)}
+.tok-num{color:var(--c-num)}
+.tok-fn{color:var(--c-fn)}
+.tok-bi{color:var(--c-bi)}
+
+.empty{text-align:center;padding:80px 20px;color:var(--muted)}
+.empty .big{font-family:var(--mono);font-size:46px;color:var(--border2);margin-bottom:14px}
+.empty b{color:var(--text)}
+
+.footer{border-top:1px solid var(--border);margin-top:60px;padding:26px 0;color:var(--faint);
+  font-size:12.5px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.footer code{font-family:var(--mono);color:var(--muted)}
+
+.scrim{display:none}
+
+/* ---------- Responsive ---------- */
+@media (max-width:1080px){
+  .hero-grid{grid-template-columns:1fr}
+  .hero h1{font-size:32px}
+}
+@media (max-width:860px){
+  .shell{grid-template-columns:1fr}
+  .menu-toggle{display:flex;align-items:center;justify-content:center;width:38px;height:38px;
+    background:var(--card);border:1px solid var(--border);border-radius:8px;color:var(--text);
+    cursor:pointer;flex-shrink:0;padding:0}
+  .brand-sub{display:none}
+  .sidebar{position:fixed;top:60px;left:0;width:280px;height:calc(100vh - 60px);background:var(--panel);
+    z-index:45;transform:translateX(-102%);transition:transform .22s ease;border-right:1px solid var(--border)}
+  .sidebar.open{transform:translateX(0)}
+  .scrim.show{display:block;position:fixed;inset:60px 0 0 0;background:rgba(0,0,0,.5);z-index:40}
+  .main{padding:0 18px 90px}
+  .topbar{padding:0 14px;gap:12px}
+  .hero h1{font-size:27px}
+  .kbd{display:none}
+  #search{padding-right:14px}
+}
+@media (max-width:520px){
+  .meta{grid-template-columns:1fr}
+  .codebox pre{font-size:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{scroll-behavior:auto!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+  <a href="#top" class="brand"><span class="dot">▍</span>cp<span class="pp">.cpp</span><span class="brand-sub">C++ para Codeforces</span></a>
+  <div class="search-wrap">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+    <input id="search" type="text" placeholder="Buscar función, método o concepto…" autocomplete="off" spellcheck="false">
+    <div class="kbd"><span>Ctrl</span><span>K</span></div>
+  </div>
+  <div class="topbar-actions">
+    <button class="tbtn" id="expandAll">Expandir todo</button>
+  </div>
+</header>
+
+<div class="scrim" id="scrim"></div>
+
+<div class="shell" id="top">
+  <aside class="sidebar" id="sidebar">
+    <nav class="nav" id="nav"></nav>
+  </aside>
+
+  <main class="main">
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <div class="eyebrow">// guía de consulta rápida</div>
+          <h1>C++ para resolver retos, <em>sin teoría de relleno</em>.</h1>
+          <p>Cada concepto trae un ejemplo completo, con datos fijos, que compila tal cual lo copias. Pensado para empezar desde cero y resolver problemas de Codeforces.</p>
+          <div class="stats">
+            <div><b id="statCat">0</b><span>categorías</span></div>
+            <div><b id="statCon">0</b><span>conceptos</span></div>
+            <div><b id="statEx">0</b><span>ejemplos listos</span></div>
+          </div>
+        </div>
+        <div class="editor">
+          <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="f">solucion.cpp</span></div>
+          <pre id="heroCode"></pre>
+        </div>
+      </div>
+    </section>
+
+    <div id="content"></div>
+
+    <footer class="footer">
+      <span>Compila con <code>g++ -std=c++17 -O2 solucion.cpp</code> — el mismo entorno que Codeforces (GCC).</span>
+      <span>Tema oscuro · HTML + CSS + JS puro</span>
+    </footer>
+  </main>
+</div>
+
+<script>
+/* =========================================================================
+   RESALTADOR DE SINTAXIS C++ (escrito a mano, sin librerías)
+   ========================================================================= */
+const KW = new Set(['alignas','alignof','and','asm','break','case','catch','class','const','consteval','constexpr','constinit','continue','decltype','default','delete','do','else','enum','explicit','export','extern','false','for','friend','goto','if','inline','mutable','namespace','new','noexcept','not','nullptr','operator','or','private','protected','public','register','return','sizeof','static','struct','switch','template','this','throw','true','try','typedef','typename','union','using','virtual','volatile','while','public','xor']);
+const TY = new Set(['auto','bool','char','double','float','int','long','short','signed','unsigned','void','wchar_t','size_t','int8_t','int16_t','int32_t','int64_t','uint8_t','uint16_t','uint32_t','uint64_t','string','vector','map','set','unordered_map','unordered_set','multiset','multimap','pair','tuple','array','deque','queue','stack','priority_queue','list','bitset','ll','ull','pii','vi','vll','greater','less','iterator']);
+const BI = new Set(['std','cin','cout','cerr','endl','main']);
+
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function highlight(code){
+  const re=/(\/\/[^\n]*|\/\*[\s\S]*?\*\/)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|(#[ \t]*[A-Za-z_]+)|\b(0[xX][0-9a-fA-F]+|\d+\.?\d*(?:[eE][+-]?\d+)?)(?:[uUlLfF]*)\b|([A-Za-z_]\w*)/g;
+  let out='',last=0,m;
+  while((m=re.exec(code))){
+    out+=esc(code.slice(last,m.index));
+    const t=m[0];
+    if(m[1])out+='<span class="tok-com">'+esc(t)+'</span>';
+    else if(m[2])out+='<span class="tok-str">'+esc(t)+'</span>';
+    else if(m[3])out+='<span class="tok-pre" style="color:#ff9d5c">'+esc(t)+'</span>';
+    else if(m[4]!==undefined)out+='<span class="tok-num">'+esc(t)+'</span>';
+    else{
+      let j=re.lastIndex;while(j<code.length&&(code[j]===' '||code[j]==='\t'))j++;
+      const call=code[j]==='(';
+      if(KW.has(t))out+='<span class="tok-kw">'+esc(t)+'</span>';
+      else if(TY.has(t))out+='<span class="tok-ty">'+esc(t)+'</span>';
+      else if(BI.has(t))out+='<span class="tok-bi">'+esc(t)+'</span>';
+      else if(call)out+='<span class="tok-fn">'+esc(t)+'</span>';
+      else out+=esc(t);
+    }
+    last=re.lastIndex;
+  }
+  out+=esc(code.slice(last));
+  return out;
+}
+</script>
+
+<script>
+/* ============================================================================
+   CONTENIDO — Guía de C++ para programación competitiva (Codeforces)
+   Cada ejemplo es un programa completo, con datos fijos, que compila tal cual.
+   ============================================================================ */
+const DATA = [
+
+/* 01 ───────────────────────── PLANTILLA BASE ──────────────────────────── */
+{
+  id:"plantilla", title:"Plantilla base",
+  note:"Lo primero que escribes en cada problema. Copia esta base, lee la entrada, resuelve y escribe la salida.",
+  concepts:[
+    {
+      name:"Esqueleto de un programa",
+      sig:"int main() { ... }",
+      desc:"Todo programa empieza en main(). Devuelve 0 para indicar que terminó bien.",
+      use:"Estructura mínima para que el código compile y se ejecute.",
+      when:"Siempre. Es el punto de partida de cualquier solución.",
+      rel:["return 0","#include","using namespace std"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>   // incluye casi toda la STL de golpe (GCC)
+using namespace std;       // evita escribir std:: por todos lados
+
+int main() {
+    cout << "Hola Codeforces" << "\n";
+    return 0;              // 0 = terminó sin errores
+}`,
+        out:"Hola Codeforces"
+      }]
+    },
+    {
+      name:"Entrada/salida rápida",
+      sig:"ios::sync_with_stdio(false); cin.tie(nullptr);",
+      desc:"Acelera cin/cout. Sin esto, leer muchos datos puede dar Time Limit Exceeded.",
+      use:"Quitar la sincronización con C y desligar cin de cout para que la E/S vuele.",
+      when:"En CUALQUIER problema que lea o imprima muchos números (10^5 o más).",
+      rel:["scanf/printf","'\\n' en vez de endl"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);  // desactiva sincronización con stdio
+    cin.tie(nullptr);             // cin ya no vacía cout antes de leer
+
+    int a = 7, b = 5;
+    cout << a + b << "\n";        // usa "\n", no endl (endl hace flush y es lento)
+    return 0;
+}`,
+        out:"12"
+      }]
+    },
+    {
+      name:"Plantilla de competencia",
+      sig:"typedef long long ll; #define all(x) ...",
+      desc:"Atajos típicos que casi todos usan en Codeforces para escribir menos.",
+      use:"Tener alias y macros listos: long long, pares, bucles cortos.",
+      when:"Como punto de partida personal para empezar más rápido cada problema.",
+      rel:["#define","typedef","const int"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+typedef long long ll;          // ll = long long
+typedef pair<int,int> pii;     // par de enteros
+#define all(x) (x).begin(), (x).end()
+const int INF = 1e9;           // "infinito" práctico
+
+int main() {
+    ios::sync_with_stdio(false); cin.tie(nullptr);
+
+    vector<int> v = {4, 1, 3, 2};
+    sort(all(v));              // = sort(v.begin(), v.end())
+    for (int x : v) cout << x << ' ';
+    cout << "\n";
+    return 0;
+}`,
+        out:"1 2 3 4 "
+      }]
+    }
+  ]
+},
+
+/* 02 ───────────────────────── VARIABLES ───────────────────────────────── */
+{
+  id:"variables", title:"Variables",
+  note:"Una variable es un espacio con nombre para guardar un valor. En C++ siempre declaras su tipo.",
+  concepts:[
+    {
+      name:"Declarar e inicializar",
+      sig:"int x = 10;",
+      desc:"Declarar = decir el tipo y el nombre. Inicializar = darle un valor de entrada.",
+      use:"Reservar memoria con un nombre para usar y modificar datos.",
+      when:"Siempre que necesites guardar algo: contadores, sumas, respuestas.",
+      rel:["auto","const","tipos de datos"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    int edad = 25;          // entero
+    double pi = 3.14;       // decimal
+    char letra = 'A';       // un carácter (comillas simples)
+    bool activo = true;     // verdadero / falso
+    string nombre = "Ana";  // cadena de texto
+
+    cout << nombre << " tiene " << edad << " anios\n";
+    cout << pi << ' ' << letra << ' ' << activo << "\n";
+    return 0;
+}`,
+        out:"Ana tiene 25 anios\n3.14 A 1"
+      }]
+    },
+    {
+      name:"auto",
+      sig:"auto x = expresion;",
+      desc:"El compilador deduce el tipo solo a partir del valor que le asignas.",
+      use:"Ahorrar tipos largos, sobre todo con iteradores y pares.",
+      when:"Cuando el tipo es obvio o muy largo (por ejemplo, recorrer un map).",
+      rel:["decltype","for (auto x : v)"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    auto n = 42;            // int
+    auto d = 3.5;           // double
+    auto s = string("hola"); // string
+
+    pair<int,string> p = {1, "uno"};
+    auto copia = p;         // deduce pair<int,string>
+
+    cout << n << ' ' << d << ' ' << s << ' ' << copia.second << "\n";
+    return 0;
+}`,
+        out:"42 3.5 hola uno"
+      }]
+    },
+    {
+      name:"const",
+      sig:"const int N = 100;",
+      desc:"Marca un valor que no cambiará nunca. El compilador impide modificarlo.",
+      use:"Definir constantes: tamaños máximos, módulos, infinitos.",
+      when:"Para valores fijos del problema, como MOD = 1e9+7.",
+      rel:["constexpr","#define"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    const long long MOD = 1e9 + 7;   // módulo clásico en CF
+    long long a = 1000000, b = 1000000;
+
+    cout << (a * b) % MOD << "\n";   // 1000000 * 1000000 mod (1e9+7)
+    return 0;
+}`,
+        out:"999993007"
+      }]
+    }
+  ]
+},
+
+/* 03 ───────────────────────── TIPOS DE DATOS ──────────────────────────── */
+{
+  id:"tipos", title:"Tipos de datos",
+  note:"Elegir bien el tipo evita errores de desbordamiento (overflow), la causa #1 de respuestas incorrectas en CF.",
+  concepts:[
+    {
+      name:"int vs long long",
+      sig:"int (≈2·10⁹)  ·  long long (≈9·10¹⁸)",
+      desc:"int aguanta hasta ~2 mil millones. Si te pasas, el resultado se daña silenciosamente.",
+      use:"Guardar enteros. long long para sumas/productos grandes.",
+      when:"Usa long long ante la mínima duda de overflow (sumas de 10⁵ números, productos).",
+      rel:["unsigned","int64_t","overflow"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    int a = 2000000000;
+    int sumaInt = a + a;          // OVERFLOW: se sale del rango de int
+
+    long long b = 2000000000;
+    long long sumaLL = b + b;     // correcto
+
+    cout << "int:  " << sumaInt << "\n";
+    cout << "ll:   " << sumaLL  << "\n";
+    return 0;
+}`,
+        out:"int:  -294967296\nll:   4000000000"
+      }]
+    },
+    {
+      name:"double / long double",
+      sig:"double  ·  long double",
+      desc:"Números con decimales. double basta casi siempre; long double da más precisión.",
+      use:"Cálculos con fracciones, raíces, geometría.",
+      when:"Cuando el resultado no es entero. Cuidado: nunca compares decimales con ==.",
+      rel:["setprecision","fabs","EPS"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    double x = 10.0 / 3.0;
+    cout << fixed << setprecision(4);  // 4 decimales fijos
+    cout << x << "\n";
+    cout << sqrt(2.0) << "\n";
+    return 0;
+}`,
+        out:"3.3333\n1.4142"
+      }]
+    },
+    {
+      name:"char y bool",
+      sig:"char (1 carácter)  ·  bool (true/false)",
+      desc:"char guarda una letra/símbolo; en el fondo es un número (su código ASCII).",
+      use:"char para texto carácter a carácter; bool para condiciones.",
+      when:"char al recorrer strings; bool para banderas y respuestas sí/no.",
+      rel:["int(c)","isdigit","tolower"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    char c = 'A';
+    cout << c << " es ASCII " << (int)c << "\n";  // 'A' -> 65
+    cout << (char)(c + 1) << "\n";                // 'B'
+
+    bool par = (10 % 2 == 0);
+    cout << par << "\n";                          // 1 = true
+    return 0;
+}`,
+        out:"A es ASCII 65\nB\n1"
+      }]
+    }
+  ]
+},
+
+/* 04 ─────────────────────── ENTRADA Y SALIDA ──────────────────────────── */
+{
+  id:"io", title:"Entrada y salida",
+  note:"En CF la entrada llega por la consola. Estos ejemplos usan datos fijos, pero abajo verás cómo leer con cin.",
+  concepts:[
+    {
+      name:"cout",
+      sig:"cout << valor << ...;",
+      desc:"Imprime en pantalla. Encadena varios valores con <<.",
+      use:"Mostrar la respuesta. Es lo último que hace tu solución.",
+      when:"Siempre que tengas que dar un resultado.",
+      rel:["printf","\\n","setprecision"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    int a = 3, b = 4;
+    cout << "Suma: " << a + b << "\n";
+    cout << a << " x " << b << " = " << a * b << "\n";
+    return 0;
+}`,
+        out:"Suma: 7\n3 x 4 = 12"
+      }]
+    },
+    {
+      name:"cin",
+      sig:"cin >> variable;",
+      desc:"Lee datos de la consola. Separa por espacios y saltos de línea automáticamente.",
+      use:"Recibir la entrada del problema.",
+      when:"Al inicio, para leer todo lo que da el enunciado.",
+      rel:["getline","cout","while(cin>>x)"],
+      examples:[{
+        label:"así se leería de verdad",
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    // Entrada de ejemplo:  3   10 20 30
+    int n;
+    cin >> n;                 // lee 3
+    int suma = 0, x;
+    for (int i = 0; i < n; i++) {
+        cin >> x;             // lee 10, luego 20, luego 30
+        suma += x;
+    }
+    cout << suma << "\n";     // 60
+    return 0;
+}`,
+        out:"60   (con la entrada: 3 / 10 20 30)"
+      }]
+    },
+    {
+      name:"getline()",
+      sig:"getline(cin, str);",
+      desc:"Lee una línea completa, incluidos los espacios, hasta el salto de línea.",
+      use:"Leer frases o líneas con espacios que cin >> cortaría.",
+      when:"Cuando un dato es una línea entera de texto.",
+      rel:["cin","cin.ignore()","stringstream"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    // Simulamos la línea leída (en CF vendría de getline)
+    string linea = "hola mundo cruel";
+    cout << linea << "\n";
+    cout << "Largo: " << linea.size() << "\n";
+    return 0;
+}`,
+        out:"hola mundo cruel\nLargo: 16"
+      }]
+    },
+    {
+      name:"setprecision",
+      sig:"cout << fixed << setprecision(k);",
+      desc:"Controla cuántos decimales imprimes. fixed los fija siempre.",
+      use:"Dar respuestas con decimales exactos, como pide el problema.",
+      when:"En problemas de geometría, promedios o probabilidades.",
+      rel:["double","fixed","#include <iomanip>"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    double prom = 17.0 / 3.0;
+    cout << prom << "\n";                       // por defecto
+    cout << fixed << setprecision(6) << prom;   // 6 decimales
+    cout << "\n";
+    return 0;
+}`,
+        out:"5.66667\n5.666667"
+      }]
+    }
+  ]
+},
+
+/* 05 ───────────────────────── OPERADORES ──────────────────────────────── */
+{
+  id:"operadores", title:"Operadores",
+  note:"Símbolos que combinan o comparan valores. Ojo con la división entera y el módulo, que aparecen en casi todo problema.",
+  concepts:[
+    {
+      name:"Aritméticos",
+      sig:"+  -  *  /  %",
+      desc:"Suma, resta, producto, división y resto. Entre enteros, / trunca (descarta decimales).",
+      use:"Hacer cálculos. % (módulo) da el resto de una división.",
+      when:"% es clave para paridad, ciclos y aritmética modular (MOD).",
+      rel:["pow","fmod","división entera"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    cout << 7 + 3 << "\n";   // 10
+    cout << 7 / 2 << "\n";   // 3  (división ENTERA, no 3.5)
+    cout << 7 % 2 << "\n";   // 1  (resto)
+    cout << 7.0 / 2 << "\n"; // 3.5 (con un double sí hay decimales)
+    return 0;
+}`,
+        out:"10\n3\n1\n3.5"
+      }]
+    },
+    {
+      name:"Comparación",
+      sig:"==  !=  <  >  <=  >=",
+      desc:"Comparan dos valores y dan true (1) o false (0).",
+      use:"Construir condiciones para if, while y ordenamientos.",
+      when:"En cualquier decisión del programa.",
+      rel:["if","ternario","sort"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    int a = 5, b = 8;
+    cout << (a == b) << "\n";  // 0  (falso)
+    cout << (a < b)  << "\n";  // 1  (verdadero)
+    cout << (a != b) << "\n";  // 1
+    return 0;
+}`,
+        out:"0\n1\n1"
+      }]
+    },
+    {
+      name:"Lógicos",
+      sig:"&&  ||  !",
+      desc:"Y (&&), O (||), NO (!). Combinan condiciones booleanas.",
+      use:"Unir varias comparaciones en una sola decisión.",
+      when:"Validar rangos, varias condiciones a la vez.",
+      rel:["if","comparación"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    int x = 7;
+    bool enRango = (x >= 1 && x <= 10);  // ambas se cumplen
+    cout << enRango << "\n";             // 1
+    cout << (x < 0 || x > 5) << "\n";    // 1 (la segunda es cierta)
+    cout << !(x == 7) << "\n";           // 0
+    return 0;
+}`,
+        out:"1\n1\n0"
+      }]
+    },
+    {
+      name:"Operador ternario",
+      sig:"condicion ? a : b",
+      desc:"Un if-else en una sola línea: devuelve a si la condición es cierta, si no b.",
+      use:"Elegir entre dos valores de forma compacta.",
+      when:"Para asignaciones cortas y para no inflar el código.",
+      rel:["if","max","min"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    int a = 4, b = 9;
+    int mayor = (a > b) ? a : b;   // si a>b -> a, si no -> b
+    cout << mayor << "\n";         // 9
+
+    int n = 13;
+    cout << (n % 2 == 0 ? "par" : "impar") << "\n";
+    return 0;
+}`,
+        out:"9\nimpar"
+      }]
+    },
+    {
+      name:"Bit a bit (bitwise)",
+      sig:"&  |  ^  ~  <<  >>",
+      desc:"Operan sobre los bits del número. Muy rápidos y comunes en trucos de CF.",
+      use:"Multiplicar/dividir por 2 (<<, >>), máscaras, paridad, XOR.",
+      when:"Optimizaciones, problemas de bits, subconjuntos (bitmask).",
+      rel:["__builtin_popcount","1<<k","bitset"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    cout << (1 << 4) << "\n";          // 1 * 2^4 = 16
+    cout << (20 >> 1) << "\n";         // 20 / 2 = 10
+    cout << (6 & 3) << "\n";           // AND: 110 & 011 = 010 = 2
+    cout << (6 | 1) << "\n";           // OR:  110 | 001 = 111 = 7
+    cout << (5 ^ 3) << "\n";           // XOR: 101 ^ 011 = 110 = 6
+    return 0;
+}`,
+        out:"16\n10\n2\n7\n6"
+      }]
+    }
+  ]
+},
+
+/* 06 ───────────────────────── CONDICIONALES ───────────────────────────── */
+{
+  id:"condicionales", title:"Condicionales",
+  note:"Permiten que el programa tome decisiones según los datos.",
+  concepts:[
+    {
+      name:"if / else if / else",
+      sig:"if (cond) { } else if (cond) { } else { }",
+      desc:"Ejecuta un bloque u otro según se cumpla o no una condición.",
+      use:"Ramificar la lógica: hacer una cosa u otra.",
+      when:"En toda decisión: casos, validaciones, respuestas.",
+      rel:["ternario","switch","&&"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    int nota = 75;
+    if (nota >= 90)        cout << "A\n";
+    else if (nota >= 70)   cout << "B\n";
+    else if (nota >= 50)   cout << "C\n";
+    else                   cout << "Reprobado\n";
+    return 0;
+}`,
+        out:"B"
+      }]
+    },
+    {
+      name:"switch",
+      sig:"switch (x) { case v: ... break; default: ... }",
+      desc:"Compara una variable contra varios valores fijos. No olvides break.",
+      use:"Elegir entre muchos casos exactos de una variable entera/char.",
+      when:"Menús, días de la semana, estados. Para rangos usa if.",
+      rel:["if","break","default"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    int dia = 3;
+    switch (dia) {
+        case 1: cout << "Lunes\n";   break;
+        case 3: cout << "Miercoles\n"; break;
+        default: cout << "Otro dia\n";
+    }
+    return 0;
+}`,
+        out:"Miercoles"
+      }]
+    }
+  ]
+},
+
+/* 07 ───────────────────────── BUCLES ──────────────────────────────────── */
+{
+  id:"bucles", title:"Bucles",
+  note:"Repiten instrucciones. Son el corazón de casi toda solución: recorrer datos y acumular resultados.",
+  concepts:[
+    {
+      name:"for",
+      sig:"for (int i = 0; i < n; i++)",
+      desc:"Repite un número conocido de veces, con un contador.",
+      use:"Recorrer índices, sumar, construir resultados paso a paso.",
+      when:"Cuando sabes cuántas vueltas dar (n elementos, n filas...).",
+      rel:["while","for-each","range"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    int suma = 0;
+    for (int i = 1; i <= 5; i++) {   // i = 1,2,3,4,5
+        suma += i;
+    }
+    cout << suma << "\n";            // 1+2+3+4+5 = 15
+    return 0;
+}`,
+        out:"15"
+      }]
+    },
+    {
+      name:"for-each (range based)",
+      sig:"for (auto x : contenedor)",
+      desc:"Recorre directamente cada elemento, sin manejar índices.",
+      use:"Leer/imprimir todos los elementos de un vector, string, etc.",
+      when:"Cuando no necesitas el índice, solo el valor. Usa & para modificar.",
+      rel:["for","iteradores","auto"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    vector<int> v = {10, 20, 30};
+
+    for (int x : v) cout << x << ' ';     // solo lectura
+    cout << "\n";
+
+    for (int &x : v) x *= 2;              // & = referencia: modifica el original
+    for (int x : v) cout << x << ' ';
+    cout << "\n";
+    return 0;
+}`,
+        out:"10 20 30 \n20 40 60 "
+      }]
+    },
+    {
+      name:"while",
+      sig:"while (cond) { ... }",
+      desc:"Repite mientras la condición sea verdadera. Puede no entrar nunca.",
+      use:"Repetir sin saber de antemano cuántas veces.",
+      when:"Procesos que dependen de un valor cambiante (dividir hasta 0, etc.).",
+      rel:["do-while","for","break"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    int n = 13, digitos = 0;
+    while (n > 0) {       // mientras quede algo
+        n /= 10;          // quita el último dígito
+        digitos++;
+    }
+    cout << digitos << "\n";  // 13 tiene 2 dígitos
+    return 0;
+}`,
+        out:"2"
+      }]
+    },
+    {
+      name:"break y continue",
+      sig:"break;  ·  continue;",
+      desc:"break corta el bucle por completo. continue salta a la siguiente vuelta.",
+      use:"Salir antes de tiempo o ignorar ciertos casos.",
+      when:"break al encontrar la respuesta; continue para filtrar dentro del bucle.",
+      rel:["for","while","return"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    // Imprime impares y se detiene al llegar a 7
+    for (int i = 1; i <= 10; i++) {
+        if (i % 2 == 0) continue;   // salta los pares
+        if (i == 7) break;          // corta aquí
+        cout << i << ' ';
+    }
+    cout << "\n";
+    return 0;
+}`,
+        out:"1 3 5 "
+      }]
+    }
+  ]
+},
+
+/* 08 ───────────────────────── FUNCIONES ───────────────────────────────── */
+{
+  id:"funciones", title:"Funciones",
+  note:"Bloques de código con nombre que reciben datos y devuelven un resultado. Evitan repetir y ordenan la solución.",
+  concepts:[
+    {
+      name:"Definir una función",
+      sig:"tipo nombre(parametros) { return ...; }",
+      desc:"Recibe parámetros, hace algo y devuelve un valor del tipo indicado.",
+      use:"Reutilizar lógica y dar nombre a operaciones.",
+      when:"Cuando repites el mismo cálculo o quieres separar ideas.",
+      rel:["void","return","recursión"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int cuadrado(int x) {     // recibe un int, devuelve un int
+    return x * x;
+}
+
+int main() {
+    cout << cuadrado(5) << "\n";   // 25
+    cout << cuadrado(9) << "\n";   // 81
+    return 0;
+}`,
+        out:"25\n81"
+      }]
+    },
+    {
+      name:"Paso por referencia",
+      sig:"void f(int &x)  ·  void g(vector<int> &v)",
+      desc:"Con & la función trabaja sobre el original, no sobre una copia.",
+      use:"Modificar variables del que llama, o evitar copiar estructuras grandes.",
+      when:"Pasar vectores/strings grandes (más rápido) o querer modificarlos.",
+      rel:["valor","const &","punteros"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+void duplicar(int &x) {   // & : recibe la variable real
+    x *= 2;
+}
+
+int main() {
+    int n = 21;
+    duplicar(n);          // n cambia de verdad
+    cout << n << "\n";    // 42
+    return 0;
+}`,
+        out:"42"
+      }]
+    },
+    {
+      name:"Recursión",
+      sig:"f() se llama a sí misma",
+      desc:"Una función que se invoca a sí misma con un caso base que la detiene.",
+      use:"Resolver problemas que se definen en términos de sí mismos.",
+      when:"Factoriales, recorridos de árboles/grafos (DFS), divide y vencerás.",
+      rel:["caso base","DFS","memoización"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+long long fact(int n) {
+    if (n <= 1) return 1;     // caso base
+    return n * fact(n - 1);   // se llama con n-1
+}
+
+int main() {
+    cout << fact(5) << "\n";  // 5*4*3*2*1 = 120
+    return 0;
+}`,
+        out:"120"
+      }]
+    }
+  ]
+},
+
+/* 09 ───────────────────────── LAMBDAS ─────────────────────────────────── */
+{
+  id:"lambda", title:"Lambdas (funciones anónimas)",
+  note:"Funciones cortas que defines en el momento, justo donde las necesitas. Muy usadas para personalizar sort y para recursión local.",
+  concepts:[
+    {
+      name:"Lambda básica",
+      sig:"auto f = [](params){ return ...; };",
+      desc:"Crea una función sin nombre y la guardas en una variable.",
+      use:"Definir una operación pequeña al vuelo.",
+      when:"Cuando una función completa sería demasiado para algo de una línea.",
+      rel:["auto","function","sort"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    auto suma = [](int a, int b) { return a + b; };
+    auto esPar = [](int x) { return x % 2 == 0; };
+
+    cout << suma(3, 4) << "\n";   // 7
+    cout << esPar(10) << "\n";    // 1
+    return 0;
+}`,
+        out:"7\n1"
+      }]
+    },
+    {
+      name:"Captura [ ]",
+      sig:"[=] copia · [&] referencia · [x] solo x",
+      desc:"Lo que va entre corchetes son variables externas que la lambda puede usar.",
+      use:"Acceder a variables de fuera dentro de la lambda.",
+      when:"Cuando la lambda necesita un valor del contexto (un umbral, un acumulador).",
+      rel:["[&]","[=]","closures"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    int umbral = 5;
+    auto mayorQue = [umbral](int x) { return x > umbral; };  // captura por valor
+    cout << mayorQue(8) << "\n";   // 1
+
+    int total = 0;
+    auto agregar = [&total](int x) { total += x; };          // captura por referencia
+    agregar(3); agregar(4);
+    cout << total << "\n";         // 7
+    return 0;
+}`,
+        out:"1\n7"
+      }]
+    },
+    {
+      name:"Lambda como comparador",
+      sig:"sort(v.begin(), v.end(), lambda);",
+      desc:"Le das a sort una regla propia de cómo ordenar.",
+      use:"Ordenar por cualquier criterio: descendente, por longitud, etc.",
+      when:"Siempre que el orden por defecto no sirva.",
+      rel:["sort","greater","stable_sort"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    vector<int> v = {1, 5, 2, 8, 3};
+    // ordena de mayor a menor
+    sort(v.begin(), v.end(), [](int a, int b){ return a > b; });
+    for (int x : v) cout << x << ' ';
+    cout << "\n";
+    return 0;
+}`,
+        out:"8 5 3 2 1 "
+      }]
+    }
+  ]
+},
+
+/* 10 ───────────────────────── STRINGS ─────────────────────────────────── */
+{
+  id:"strings", title:"Strings",
+  note:"El tipo string maneja texto de forma cómoda: crece solo, se compara, se busca y se corta con métodos.",
+  concepts:[
+    {
+      name:"Básico de string",
+      sig:"string s; s.size(); s[i]; s += t;",
+      desc:"Cadena de caracteres con tamaño dinámico. Accedes a cada letra como en un array.",
+      use:"Guardar y manipular texto.",
+      when:"Siempre que el dato sea una palabra, frase o secuencia de caracteres.",
+      rel:["length()","push_back","+"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    string s = "abc";
+    cout << s.size() << "\n";   // 3
+    cout << s[0] << "\n";       // a (primer carácter)
+    s += "de";                  // concatena
+    s.push_back('f');           // agrega un carácter
+    cout << s << "\n";          // abcdef
+    return 0;
+}`,
+        out:"3\na\nabcdef"
+      }]
+    },
+    {
+      name:"substr()",
+      sig:"s.substr(pos, len)",
+      desc:"Devuelve un trozo de la cadena desde pos, de longitud len.",
+      use:"Extraer una parte de un string.",
+      when:"Para separar prefijos, sufijos o partes de un texto.",
+      rel:["find","erase","replace"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    string s = "competitivo";
+    cout << s.substr(0, 4) << "\n";   // "comp" (desde 0, 4 letras)
+    cout << s.substr(4) << "\n";      // "etitivo" (desde 4 hasta el final)
+    return 0;
+}`,
+        out:"comp\netitivo"
+      }]
+    },
+    {
+      name:"find() (string)",
+      sig:"s.find(sub)",
+      desc:"Devuelve la posición donde empieza sub, o string::npos si no está.",
+      use:"Saber si una subcadena existe y dónde.",
+      when:"Buscar patrones, validar contenido.",
+      rel:["substr","rfind","count","npos"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    string texto = "Hola Mundo";
+    cout << texto.find("Mundo") << "\n";   // 5 (posición inicial)
+
+    if (texto.find("xyz") == string::npos)
+        cout << "no encontrado\n";
+    return 0;
+}`,
+        out:"5\nno encontrado"
+      }]
+    },
+    {
+      name:"length() / size()",
+      sig:"s.length()  ·  s.size()",
+      desc:"Devuelven la cantidad de caracteres. Son idénticas.",
+      use:"Saber el largo del texto.",
+      when:"Para recorrer, validar tamaños, comparar longitudes.",
+      rel:["empty()","substr"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    string s = "Codeforces";
+    cout << s.length() << "\n";   // 10
+    cout << s.size()   << "\n";   // 10 (lo mismo)
+    cout << s.empty()  << "\n";   // 0 (no está vacío)
+    return 0;
+}`,
+        out:"10\n10\n0"
+      }]
+    },
+    {
+      name:"Recorrer y transformar",
+      sig:"for(char &c : s) ...  ·  toupper/tolower",
+      desc:"Puedes recorrer carácter a carácter y convertir mayúsculas/minúsculas.",
+      use:"Normalizar texto, contar letras, modificar in situ.",
+      when:"Procesar texto antes de compararlo o analizarlo.",
+      rel:["isdigit","tolower","transform"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    string s = "Hola";
+    for (char &c : s) c = toupper(c);   // pasa a mayúsculas
+    cout << s << "\n";                  // HOLA
+
+    string n = "a1b2c3";
+    int digitos = 0;
+    for (char c : n) if (isdigit(c)) digitos++;
+    cout << digitos << "\n";            // 3
+    return 0;
+}`,
+        out:"HOLA\n3"
+      }]
+    }
+  ]
+},
+
+/* 11 ─────────────────────── CONVERSIÓN DE TIPOS ───────────────────────── */
+{
+  id:"conversion", title:"Conversión de tipos",
+  note:"Pasar de texto a número y viceversa es constante en CF. Estas son las funciones que necesitas.",
+  concepts:[
+    {
+      name:"stoi() / stoll()",
+      sig:"int x = stoi(s);  ·  long long y = stoll(s);",
+      desc:"Convierten un string que contiene dígitos en un número entero.",
+      use:"Leer números que llegaron como texto.",
+      when:"Tras separar tokens, o cuando un dígito es un carácter.",
+      rel:["stod","atoi","to_string"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    string s = "1234";
+    int n = stoi(s);
+    cout << n + 1 << "\n";              // 1235 (ya es número)
+
+    long long big = stoll("9000000000");
+    cout << big << "\n";
+    return 0;
+}`,
+        out:"1235\n9000000000"
+      }]
+    },
+    {
+      name:"to_string()",
+      sig:"string s = to_string(numero);",
+      desc:"Convierte cualquier número en su representación de texto.",
+      use:"Construir cadenas con números, comparar dígitos, concatenar.",
+      when:"Para imprimir formateado o analizar dígito por dígito.",
+      rel:["stoi","substr","string"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    int n = 2024;
+    string s = to_string(n);
+    cout << s + "!" << "\n";       // "2024!"
+    cout << s.size() << "\n";      // 4 dígitos
+    return 0;
+}`,
+        out:"2024!\n4"
+      }]
+    },
+    {
+      name:"stod() / stof()",
+      sig:"double d = stod(s);",
+      desc:"Convierten texto a número decimal.",
+      use:"Leer valores con decimales que vinieron como string.",
+      when:"Entradas mixtas de texto y números decimales.",
+      rel:["stoi","setprecision"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    string s = "3.14159";
+    double pi = stod(s);
+    cout << fixed << setprecision(2) << pi * 2 << "\n";  // 6.28
+    return 0;
+}`,
+        out:"6.28"
+      }]
+    },
+    {
+      name:"char ↔ int (dígitos)",
+      sig:"c - '0'  ·  d + '0'",
+      desc:"Restar '0' a un carácter dígito da su valor numérico; sumar '0' hace lo inverso.",
+      use:"Trabajar con números grandes como cadenas, dígito a dígito.",
+      when:"Sumas de números enormes, validar dígitos.",
+      rel:["isdigit","stoi","to_string"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    char c = '7';
+    int valor = c - '0';        // 7 (carácter -> número)
+    cout << valor + 1 << "\n";  // 8
+
+    int d = 5;
+    char ch = d + '0';          // '5' (número -> carácter)
+    cout << ch << "\n";
+    return 0;
+}`,
+        out:"8\n5"
+      }]
+    }
+  ]
+},
+
+/* 12 ───────────────────────── ARRAYS ──────────────────────────────────── */
+{
+  id:"arrays", title:"Arrays",
+  note:"Bloque fijo de elementos del mismo tipo. Rápidos y simples, pero su tamaño no cambia. En CF casi siempre se prefiere vector.",
+  concepts:[
+    {
+      name:"Array estático",
+      sig:"int a[n];  ·  int a[] = {...};",
+      desc:"Colección de tamaño fijo. Los índices van de 0 a n-1.",
+      use:"Guardar n valores cuando el tamaño es conocido y fijo.",
+      when:"Tablas pequeñas, frecuencias con tamaño máximo conocido.",
+      rel:["vector","memset","sizeof"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    int a[5] = {10, 20, 30, 40, 50};
+    cout << a[0] << "\n";   // 10 (primer elemento)
+    cout << a[4] << "\n";   // 50 (último)
+
+    int suma = 0;
+    for (int i = 0; i < 5; i++) suma += a[i];
+    cout << suma << "\n";   // 150
+    return 0;
+}`,
+        out:"10\n50\n150"
+      }]
+    },
+    {
+      name:"Inicializar a cero",
+      sig:"int a[100] = {};  ·  memset(a,0,sizeof a);",
+      desc:"Un array global o con {} arranca en cero. memset rellena rápido.",
+      use:"Empezar contadores/frecuencias limpios.",
+      when:"Tablas de frecuencias, visitados en grafos.",
+      rel:["fill","vector(n,0)","memset"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    int freq[5] = {};            // todo en 0
+    int datos[] = {2, 0, 2, 4, 2};
+
+    for (int x : datos) freq[x]++;   // cuenta apariciones
+    for (int i = 0; i < 5; i++)
+        cout << i << " -> " << freq[i] << "\n";
+    return 0;
+}`,
+        out:"0 -> 1\n1 -> 0\n2 -> 3\n3 -> 0\n4 -> 1"
+      }]
+    }
+  ]
+},
+
+/* 13 ───────────────────────── VECTORES ────────────────────────────────── */
+{
+  id:"vectores", title:"Vectores",
+  note:"El array dinámico de la STL. Crece y encoge solo. Es la estructura más usada en programación competitiva.",
+  concepts:[
+    {
+      name:"Crear y llenar",
+      sig:"vector<int> v;  ·  v.push_back(x);",
+      desc:"Lista que crece sola. push_back agrega al final.",
+      use:"Guardar una cantidad de elementos que no conoces de antemano.",
+      when:"Casi siempre que necesites una lista de cosas.",
+      rel:["size","resize","emplace_back"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    vector<int> v;
+    v.push_back(5);
+    v.push_back(3);
+    v.push_back(8);
+
+    cout << "tam: " << v.size() << "\n";  // 3
+    for (int x : v) cout << x << ' ';
+    cout << "\n";
+    return 0;
+}`,
+        out:"tam: 3\n5 3 8 "
+      }]
+    },
+    {
+      name:"Inicializar con tamaño",
+      sig:"vector<int> v(n);  ·  vector<int> v(n, val);",
+      desc:"Crea n posiciones, opcionalmente con un valor inicial.",
+      use:"Reservar espacio de golpe, por ejemplo del tamaño de la entrada.",
+      when:"Cuando ya sabes cuántos elementos habrá.",
+      rel:["resize","assign","push_back"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    vector<int> ceros(4);        // {0,0,0,0}
+    vector<int> unos(3, 1);      // {1,1,1}
+
+    for (int x : ceros) cout << x << ' ';
+    cout << "\n";
+    for (int x : unos)  cout << x << ' ';
+    cout << "\n";
+    return 0;
+}`,
+        out:"0 0 0 0 \n1 1 1 "
+      }]
+    },
+    {
+      name:"Operaciones útiles",
+      sig:"back() · pop_back() · clear() · empty()",
+      desc:"Acceder al último, quitarlo, vaciar el vector o preguntar si está vacío.",
+      use:"Manejar el vector como pila o ir consumiéndolo.",
+      when:"Algoritmos que agregan y quitan por el final.",
+      rel:["front","insert","erase"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    vector<int> v = {1, 2, 3};
+    cout << v.back() << "\n";   // 3 (último)
+    v.pop_back();               // quita el 3
+    cout << v.size() << "\n";   // 2
+    v.clear();                  // vacía
+    cout << v.empty() << "\n";  // 1 (vacío)
+    return 0;
+}`,
+        out:"3\n2\n1"
+      }]
+    }
+  ]
+},
+
+/* 14 ───────────────────────── MATRICES ────────────────────────────────── */
+{
+  id:"matrices", title:"Matrices",
+  note:"Tablas 2D: filas y columnas. En CF se hacen con vector de vectores.",
+  concepts:[
+    {
+      name:"Matriz con vectores",
+      sig:"vector<vector<int>> m(f, vector<int>(c, 0));",
+      desc:"Vector de vectores: f filas, cada una con c columnas.",
+      use:"Tableros, grillas, programación dinámica en 2D.",
+      when:"Problemas de mapas, grids o DP de dos dimensiones.",
+      rel:["array 2D","m[i][j]","DP"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    int f = 2, c = 3;
+    vector<vector<int>> m(f, vector<int>(c, 0));
+
+    m[0][0] = 1; m[0][2] = 5;
+    m[1][1] = 9;
+
+    for (int i = 0; i < f; i++) {
+        for (int j = 0; j < c; j++) cout << m[i][j] << ' ';
+        cout << "\n";
+    }
+    return 0;
+}`,
+        out:"1 0 5 \n0 9 0 "
+      }]
+    },
+    {
+      name:"Recorrer una matriz",
+      sig:"for i: for j: m[i][j]",
+      desc:"Dos bucles anidados: el de fuera filas, el de dentro columnas.",
+      use:"Sumar, buscar, transformar todos los elementos.",
+      when:"Cualquier operación sobre la tabla completa.",
+      rel:["for","grid","DFS/BFS"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    vector<vector<int>> m = {{1, 2, 3},
+                             {4, 5, 6}};
+    int suma = 0;
+    for (int i = 0; i < (int)m.size(); i++)
+        for (int j = 0; j < (int)m[i].size(); j++)
+            suma += m[i][j];
+    cout << suma << "\n";   // 1+2+3+4+5+6 = 21
+    return 0;
+}`,
+        out:"21"
+      }]
+    }
+  ]
+},
+
+/* 15 ───────────────────────── BÚSQUEDAS ───────────────────────────────── */
+{
+  id:"busquedas", title:"Búsquedas",
+  note:"binary_search, lower_bound y upper_bound son rapidísimas (O(log n)) pero EXIGEN que el contenedor esté ordenado.",
+  concepts:[
+    {
+      name:"find() (algoritmo)",
+      sig:"find(v.begin(), v.end(), x)",
+      desc:"Busca x recorriendo todo. Devuelve un iterador; v.end() si no está.",
+      use:"Buscar en una colección sin ordenar.",
+      when:"Listas pequeñas o sin orden. Es O(n).",
+      rel:["count","binary_search","find en string"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    vector<int> v = {7, 3, 9, 1};
+    auto it = find(v.begin(), v.end(), 9);
+
+    if (it != v.end())
+        cout << "esta en la posicion " << (it - v.begin()) << "\n";
+    else
+        cout << "no esta\n";
+    return 0;
+}`,
+        out:"esta en la posicion 2"
+      }]
+    },
+    {
+      name:"binary_search()",
+      sig:"binary_search(v.begin(), v.end(), x)",
+      desc:"Dice si x está, en O(log n). El vector DEBE estar ordenado.",
+      use:"Comprobar pertenencia rapidísimo.",
+      when:"Vectores grandes y ordenados donde solo importa si está o no.",
+      rel:["lower_bound","sort","set::count"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    vector<int> v = {1, 3, 5, 7, 9};   // ya ordenado
+    cout << binary_search(v.begin(), v.end(), 5) << "\n";  // 1 (sí)
+    cout << binary_search(v.begin(), v.end(), 6) << "\n";  // 0 (no)
+    return 0;
+}`,
+        out:"1\n0"
+      }]
+    },
+    {
+      name:"lower_bound()",
+      sig:"lower_bound(v.begin(), v.end(), x)",
+      desc:"Primer elemento >= x. Devuelve un iterador (resta begin() para la posición).",
+      use:"Encontrar dónde está x o dónde debería insertarse.",
+      when:"Contar elementos, búsquedas por rango, vectores ordenados.",
+      rel:["upper_bound","binary_search","distance"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    vector<int> v = {10, 20, 20, 30, 40};
+    auto it = lower_bound(v.begin(), v.end(), 20);
+    cout << (it - v.begin()) << "\n";   // 1 (primer 20)
+
+    auto it2 = lower_bound(v.begin(), v.end(), 25);
+    cout << (it2 - v.begin()) << "\n";  // 3 (donde entraría el 25)
+    return 0;
+}`,
+        out:"1\n3"
+      }]
+    },
+    {
+      name:"upper_bound()",
+      sig:"upper_bound(v.begin(), v.end(), x)",
+      desc:"Primer elemento > x (estrictamente mayor).",
+      use:"Junto a lower_bound, contar cuántos x hay en un rango ordenado.",
+      when:"Contar repetidos, consultas de rango.",
+      rel:["lower_bound","equal_range"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    vector<int> v = {10, 20, 20, 20, 30};
+    // cuántos 20 hay = upper - lower
+    auto lo = lower_bound(v.begin(), v.end(), 20);
+    auto hi = upper_bound(v.begin(), v.end(), 20);
+    cout << (hi - lo) << "\n";   // 3
+    return 0;
+}`,
+        out:"3"
+      }]
+    }
+  ]
+},
+
+/* 16 ───────────────────────── ORDENAMIENTO ────────────────────────────── */
+{
+  id:"ordenamiento", title:"Ordenamiento",
+  note:"sort ordena en O(n log n). Aprende a darle tu propio criterio: es la herramienta que más uso tiene en CF.",
+  concepts:[
+    {
+      name:"sort() ascendente",
+      sig:"sort(v.begin(), v.end());",
+      desc:"Ordena de menor a mayor por defecto.",
+      use:"Dejar los datos en orden para procesarlos o buscar.",
+      when:"Antes de binary_search, two pointers, greedy...",
+      rel:["stable_sort","greater","reverse"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    vector<int> v = {4, 1, 3, 2, 5};
+    sort(v.begin(), v.end());
+    for (int x : v) cout << x << ' ';
+    cout << "\n";
+    return 0;
+}`,
+        out:"1 2 3 4 5 "
+      }]
+    },
+    {
+      name:"sort() descendente",
+      sig:"sort(v.begin(), v.end(), greater<int>());",
+      desc:"Con greater<int>() ordena de mayor a menor.",
+      use:"Orden inverso sin tener que voltear el vector.",
+      when:"Greedy que toma primero los más grandes.",
+      rel:["reverse","rbegin","lambda"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    vector<int> v = {4, 1, 3, 2, 5};
+    sort(v.begin(), v.end(), greater<int>());
+    for (int x : v) cout << x << ' ';
+    cout << "\n";
+    return 0;
+}`,
+        out:"5 4 3 2 1 "
+      }]
+    },
+    {
+      name:"sort() con criterio propio",
+      sig:"sort(v.begin(), v.end(), comparador);",
+      desc:"Le pasas una función/lambda que define cuándo a va antes que b.",
+      use:"Ordenar pares o structs por el campo que quieras.",
+      when:"Ordenar por segundo valor, por longitud, por varios criterios.",
+      rel:["lambda","pair","stable_sort"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    vector<pair<int,int>> v = {{1, 9}, {2, 3}, {3, 7}};
+    // ordena por el SEGUNDO valor, ascendente
+    sort(v.begin(), v.end(), [](auto a, auto b){
+        return a.second < b.second;
+    });
+    for (auto p : v) cout << "(" << p.first << "," << p.second << ") ";
+    cout << "\n";
+    return 0;
+}`,
+        out:"(2,3) (3,7) (1,9) "
+      }]
+    },
+    {
+      name:"reverse()",
+      sig:"reverse(v.begin(), v.end());",
+      desc:"Invierte el orden de los elementos.",
+      use:"Voltear un vector o string.",
+      when:"Palíndromos, recorrer al revés, invertir resultados.",
+      rel:["sort","rbegin","string"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    string s = "abcde";
+    reverse(s.begin(), s.end());
+    cout << s << "\n";   // edcba
+    return 0;
+}`,
+        out:"edcba"
+      }]
+    }
+  ]
+},
+
+/* 17 ─────────────────── FILTROS Y TRANSFORMACIONES ────────────────────── */
+{
+  id:"filtros", title:"Filtros y transformaciones",
+  note:"Algoritmos de <algorithm> y <numeric> que operan sobre rangos completos sin escribir bucles a mano.",
+  concepts:[
+    {
+      name:"accumulate()",
+      sig:"accumulate(v.begin(), v.end(), inicial)",
+      desc:"Suma (o combina) todos los elementos a partir de un valor inicial.",
+      use:"Sumar un vector en una línea. Cuidado con el tipo del valor inicial.",
+      when:"Sumas totales, productos (con una función).",
+      rel:["reduce","sum","#include <numeric>"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    vector<int> v = {10, 20, 30};
+    int total = accumulate(v.begin(), v.end(), 0);   // 0 = inicial
+    cout << total << "\n";   // 60
+
+    // producto usando una lambda
+    int prod = accumulate(v.begin(), v.end(), 1,
+                          [](int a, int b){ return a * b; });
+    cout << prod << "\n";    // 6000
+    return 0;
+}`,
+        out:"60\n6000"
+      }]
+    },
+    {
+      name:"count() / count_if()",
+      sig:"count(b, e, x)  ·  count_if(b, e, pred)",
+      desc:"count cuenta apariciones de x; count_if cuenta los que cumplen una condición.",
+      use:"Contar cuántos elementos cumplen algo.",
+      when:"Estadísticas rápidas: cuántos pares, cuántos mayores que k...",
+      rel:["accumulate","all_of","lambda"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    vector<int> v = {1, 2, 2, 3, 2, 4};
+    cout << count(v.begin(), v.end(), 2) << "\n";   // 3 (cuántos 2)
+
+    int pares = count_if(v.begin(), v.end(),
+                         [](int x){ return x % 2 == 0; });
+    cout << pares << "\n";   // 4 (2,2,2,4)
+    return 0;
+}`,
+        out:"3\n4"
+      }]
+    },
+    {
+      name:"transform()",
+      sig:"transform(b, e, salida, func)",
+      desc:"Aplica una función a cada elemento y guarda el resultado.",
+      use:"Mapear: convertir cada valor según una regla.",
+      when:"Elevar al cuadrado, pasar a mayúsculas, ajustar todos los valores.",
+      rel:["for_each","lambda","accumulate"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    vector<int> v = {1, 2, 3, 4};
+    // duplica cada elemento, sobre el mismo vector
+    transform(v.begin(), v.end(), v.begin(),
+              [](int x){ return x * 2; });
+    for (int x : v) cout << x << ' ';
+    cout << "\n";
+    return 0;
+}`,
+        out:"2 4 6 8 "
+      }]
+    },
+    {
+      name:"copy_if + back_inserter (filtrar)",
+      sig:"copy_if(b, e, back_inserter(out), pred)",
+      desc:"Copia a un nuevo vector solo los elementos que cumplen la condición.",
+      use:"Quedarte con un subconjunto que pasa un filtro.",
+      when:"Separar los que cumplen una regla del resto.",
+      rel:["remove_if","count_if","partition"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    vector<int> v = {5, 12, 3, 20, 8};
+    vector<int> grandes;
+    copy_if(v.begin(), v.end(), back_inserter(grandes),
+            [](int x){ return x >= 10; });
+    for (int x : grandes) cout << x << ' ';
+    cout << "\n";
+    return 0;
+}`,
+        out:"12 20 "
+      }]
+    }
+  ]
+},
+
+/* 18 ───────────────────────── PAIR ────────────────────────────────────── */
+{
+  id:"pair", title:"Pair",
+  note:"Une dos valores en uno. Perfecto para coordenadas, (peso, nodo) o cualquier par. Se ordena solo por el primero y luego el segundo.",
+  concepts:[
+    {
+      name:"Crear y usar pair",
+      sig:"pair<int,int> p = {a, b};  p.first  p.second",
+      desc:"Guarda dos valores accesibles con .first y .second.",
+      use:"Agrupar dos datos relacionados sin crear un struct.",
+      when:"Coordenadas, aristas con peso, devolver dos cosas de una función.",
+      rel:["make_pair","tuple","struct"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    pair<int,string> p = {3, "tres"};
+    cout << p.first << " - " << p.second << "\n";   // 3 - tres
+
+    auto q = make_pair(1, 2);
+    cout << q.first + q.second << "\n";             // 3
+    return 0;
+}`,
+        out:"3 - tres\n3"
+      }]
+    },
+    {
+      name:"Ordenar pares",
+      sig:"sort(v.begin(), v.end());  // por first, luego second",
+      desc:"Un vector de pares se ordena por first y, si empatan, por second.",
+      use:"Ordenar datos por dos claves de forma natural.",
+      when:"Ordenar eventos por tiempo, puntos por coordenada.",
+      rel:["sort","lambda","tuple"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    vector<pair<int,int>> v = {{2, 1}, {1, 5}, {1, 2}};
+    sort(v.begin(), v.end());
+    for (auto p : v) cout << "(" << p.first << "," << p.second << ") ";
+    cout << "\n";
+    return 0;
+}`,
+        out:"(1,2) (1,5) (2,1) "
+      }]
+    }
+  ]
+},
+
+/* 19 ───────────────────────── STRUCT ──────────────────────────────────── */
+{
+  id:"struct", title:"Struct",
+  note:"Agrupa varios datos con nombre bajo un solo tipo. Más legible que pair/tuple cuando hay 3+ campos.",
+  concepts:[
+    {
+      name:"Definir un struct",
+      sig:"struct Nombre { tipo campo; ... };",
+      desc:"Crea un tipo propio con varios campos accesibles por nombre.",
+      use:"Representar entidades del problema: puntos, aristas, jugadores.",
+      when:"Cuando un dato tiene varios atributos relacionados.",
+      rel:["pair","tuple","class"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+struct Punto {
+    int x, y;
+};
+
+int main() {
+    Punto a = {3, 4};
+    cout << a.x << "," << a.y << "\n";   // 3,4
+
+    int dist2 = a.x * a.x + a.y * a.y;   // distancia al cuadrado
+    cout << dist2 << "\n";               // 25
+    return 0;
+}`,
+        out:"3,4\n25"
+      }]
+    },
+    {
+      name:"Ordenar structs",
+      sig:"bool operator<(...) const { ... }  o lambda",
+      desc:"Defines cómo comparar dos structs para poder ordenarlos.",
+      use:"Ordenar entidades por el campo que quieras.",
+      when:"Greedy, eventos, cualquier orden personalizado.",
+      rel:["sort","operator<","lambda"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+struct Persona {
+    string nombre;
+    int edad;
+};
+
+int main() {
+    vector<Persona> v = {{"Ana", 30}, {"Beto", 22}, {"Cara", 27}};
+    // ordena por edad ascendente
+    sort(v.begin(), v.end(), [](Persona a, Persona b){
+        return a.edad < b.edad;
+    });
+    for (auto p : v) cout << p.nombre << " (" << p.edad << ")\n";
+    return 0;
+}`,
+        out:"Beto (22)\nCara (27)\nAna (30)"
+      }]
+    }
+  ]
+},
+
+/* 20 ───────────────────────── MAP ─────────────────────────────────────── */
+{
+  id:"map", title:"Map",
+  note:"Asocia claves con valores y las mantiene ORDENADAS por clave. Operaciones en O(log n).",
+  concepts:[
+    {
+      name:"Crear y acceder",
+      sig:"map<clave,valor> m;  m[clave] = valor;",
+      desc:"Diccionario ordenado. Acceder a una clave nueva la crea con valor 0/vacío.",
+      use:"Asociar datos: nombre→edad, número→frecuencia.",
+      when:"Cuando necesitas el orden por clave o recorrer ordenado.",
+      rel:["unordered_map","count","find"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    map<string,int> edad;
+    edad["Ana"] = 30;
+    edad["Beto"] = 22;
+
+    cout << edad["Ana"] << "\n";   // 30
+    // recorre en orden alfabético de clave
+    for (auto [nombre, e] : edad)
+        cout << nombre << " " << e << "\n";
+    return 0;
+}`,
+        out:"30\nAna 30\nBeto 22"
+      }]
+    },
+    {
+      name:"Contar frecuencias",
+      sig:"m[x]++;",
+      desc:"Patrón estrella: m[x]++ cuenta cuántas veces aparece cada x.",
+      use:"Contar repeticiones de palabras, números, etc.",
+      when:"Histogramas, detectar duplicados, conteos.",
+      rel:["unordered_map","count_if"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    vector<int> v = {5, 3, 5, 2, 3, 5};
+    map<int,int> freq;
+    for (int x : v) freq[x]++;     // cuenta apariciones
+
+    for (auto [num, cant] : freq)
+        cout << num << " aparece " << cant << "\n";
+    return 0;
+}`,
+        out:"2 aparece 1\n3 aparece 2\n5 aparece 3"
+      }]
+    },
+    {
+      name:"count() / find()",
+      sig:"m.count(k)  ·  m.find(k)",
+      desc:"count(k) devuelve 1 si la clave existe, 0 si no. find la localiza.",
+      use:"Preguntar si una clave existe sin crearla por accidente.",
+      when:"Validar pertenencia (m[k] la crearía si no existe).",
+      rel:["contains (C++20)","end()"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    map<string,int> m = {{"a", 1}, {"b", 2}};
+    cout << m.count("a") << "\n";   // 1 (existe)
+    cout << m.count("z") << "\n";   // 0 (no existe)
+
+    if (m.find("b") != m.end())
+        cout << "b vale " << m["b"] << "\n";
+    return 0;
+}`,
+        out:"1\n0\nb vale 2"
+      }]
+    }
+  ]
+},
+
+/* 21 ───────────────────────── SET ─────────────────────────────────────── */
+{
+  id:"set", title:"Set",
+  note:"Conjunto de elementos únicos, siempre ORDENADOS. Inserta, busca y borra en O(log n). No permite repetidos.",
+  concepts:[
+    {
+      name:"Crear, insertar, buscar",
+      sig:"set<int> s;  s.insert(x);  s.count(x);",
+      desc:"Guarda valores sin repetir y ordenados. count dice si está.",
+      use:"Mantener elementos únicos y ordenados.",
+      when:"Eliminar duplicados, comprobar pertenencia, mantener orden.",
+      rel:["multiset","unordered_set","insert"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    set<int> s;
+    s.insert(5); s.insert(2); s.insert(5); s.insert(8);  // el 5 repetido se ignora
+
+    cout << s.size() << "\n";        // 3
+    cout << s.count(2) << "\n";      // 1 (está)
+    for (int x : s) cout << x << ' '; // siempre en orden
+    cout << "\n";
+    return 0;
+}`,
+        out:"3\n1\n2 5 8 "
+      }]
+    },
+    {
+      name:"Mínimo, máximo y borrar",
+      sig:"*s.begin()  ·  *s.rbegin()  ·  s.erase(x)",
+      desc:"begin() apunta al menor, rbegin() al mayor. erase quita un valor.",
+      use:"Acceder a los extremos del conjunto en O(1)/O(log n).",
+      when:"Algoritmos que necesitan el mínimo o máximo actual.",
+      rel:["lower_bound","priority_queue","multiset"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    set<int> s = {7, 1, 9, 3};
+    cout << *s.begin()  << "\n";   // 1  (mínimo)
+    cout << *s.rbegin() << "\n";   // 9  (máximo)
+    s.erase(1);                    // quita el 1
+    cout << *s.begin()  << "\n";   // 3
+    return 0;
+}`,
+        out:"1\n9\n3"
+      }]
+    },
+    {
+      name:"lower_bound en set",
+      sig:"s.lower_bound(x)",
+      desc:"Primer elemento >= x dentro del set, en O(log n).",
+      use:"Buscar el sucesor de un valor en un conjunto ordenado.",
+      when:"Consultas de \"siguiente mayor o igual\".",
+      rel:["upper_bound","set::begin","map"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    set<int> s = {10, 20, 30, 40};
+    auto it = s.lower_bound(25);   // primero >= 25
+    if (it != s.end()) cout << *it << "\n";   // 30
+    return 0;
+}`,
+        out:"30"
+      }]
+    }
+  ]
+},
+
+/* 22 ─────────────────── UNORDERED MAP / SET ───────────────────────────── */
+{
+  id:"unordered", title:"Unordered Map / Set",
+  note:"Versiones con tabla hash: NO mantienen orden, pero son O(1) promedio (más rápidas). Úsalas cuando el orden no importa.",
+  concepts:[
+    {
+      name:"unordered_map",
+      sig:"unordered_map<clave,valor> m;",
+      desc:"Como map pero sin orden y más rápido en promedio.",
+      use:"Conteos y búsquedas cuando no necesitas recorrer ordenado.",
+      when:"Frecuencias rápidas, lookups masivos. Si el orden importa, usa map.",
+      rel:["map","unordered_set","hash"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    unordered_map<string,int> m;
+    m["gol"]++; m["gol"]++; m["pase"]++;
+
+    cout << m["gol"]  << "\n";   // 2
+    cout << m["pase"] << "\n";   // 1
+    cout << m.count("falta") << "\n";  // 0
+    return 0;
+}`,
+        out:"2\n1\n0"
+      }]
+    },
+    {
+      name:"unordered_set",
+      sig:"unordered_set<int> s;",
+      desc:"Conjunto de únicos sin orden, con inserción y búsqueda O(1) promedio.",
+      use:"Marcar \"visto / no visto\" lo más rápido posible.",
+      when:"Detectar duplicados o pertenencia sin importar el orden.",
+      rel:["set","unordered_map","count"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    unordered_set<int> visto;
+    vector<int> v = {3, 5, 3, 7, 5};
+    int repetidos = 0;
+    for (int x : v) {
+        if (visto.count(x)) repetidos++;   // ya lo vimos
+        else visto.insert(x);
+    }
+    cout << repetidos << "\n";   // 2 (el segundo 3 y el segundo 5)
+    return 0;
+}`,
+        out:"2"
+      }]
+    }
+  ]
+},
+
+/* 23 ───────────── PILAS, COLAS, DEQUE, PRIORITY QUEUE ─────────────────── */
+{
+  id:"contenedores", title:"Stack, Queue, Deque, Priority Queue",
+  note:"Contenedores con reglas de acceso. Aparecen en BFS, DFS, problemas de paréntesis, ventanas y greedy.",
+  concepts:[
+    {
+      name:"stack (pila — LIFO)",
+      sig:"stack<int> st;  push/top/pop",
+      desc:"Último en entrar, primero en salir. Solo ves y quitas el de arriba.",
+      use:"Deshacer, balancear paréntesis, DFS iterativo.",
+      when:"Cuando importa el orden inverso de llegada.",
+      rel:["queue","vector","recursión"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    stack<int> st;
+    st.push(1); st.push(2); st.push(3);
+
+    cout << st.top() << "\n";   // 3 (el último que entró)
+    st.pop();                   // quita el 3
+    cout << st.top() << "\n";   // 2
+    cout << st.size() << "\n";  // 2
+    return 0;
+}`,
+        out:"3\n2\n2"
+      }]
+    },
+    {
+      name:"queue (cola — FIFO)",
+      sig:"queue<int> q;  push/front/pop",
+      desc:"Primero en entrar, primero en salir. Lees y quitas por el frente.",
+      use:"Procesar en orden de llegada. Es la base de BFS.",
+      when:"Recorridos por niveles (BFS), simulaciones de filas.",
+      rel:["stack","deque","BFS"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    queue<int> q;
+    q.push(10); q.push(20); q.push(30);
+
+    cout << q.front() << "\n";  // 10 (el primero que entró)
+    q.pop();                    // quita el 10
+    cout << q.front() << "\n";  // 20
+    return 0;
+}`,
+        out:"10\n20"
+      }]
+    },
+    {
+      name:"priority_queue (heap)",
+      sig:"priority_queue<int> pq;  top = mayor",
+      desc:"Da siempre el elemento de mayor prioridad. Por defecto, el máximo.",
+      use:"Sacar repetidamente el mayor (o menor) elemento.",
+      when:"Dijkstra, greedy, mezclar listas, k mayores.",
+      rel:["set","greater","heap"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    priority_queue<int> pq;          // max-heap
+    pq.push(3); pq.push(9); pq.push(5);
+    cout << pq.top() << "\n";        // 9 (el mayor)
+    pq.pop();
+    cout << pq.top() << "\n";        // 5
+
+    // min-heap (saca el menor primero):
+    priority_queue<int, vector<int>, greater<int>> mn;
+    mn.push(3); mn.push(9); mn.push(5);
+    cout << mn.top() << "\n";        // 3
+    return 0;
+}`,
+        out:"9\n5\n3"
+      }]
+    },
+    {
+      name:"deque (doble extremo)",
+      sig:"deque<int> dq;  push_front/back ...",
+      desc:"Permite agregar y quitar por ambos extremos en O(1).",
+      use:"Ventanas deslizantes, BFS 0-1, colas por ambos lados.",
+      when:"Cuando necesitas operar por el frente Y por el final.",
+      rel:["queue","vector","sliding window"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    deque<int> dq;
+    dq.push_back(2);    // [2]
+    dq.push_front(1);   // [1, 2]
+    dq.push_back(3);    // [1, 2, 3]
+
+    cout << dq.front() << ' ' << dq.back() << "\n";  // 1 3
+    dq.pop_front();
+    cout << dq.front() << "\n";   // 2
+    return 0;
+}`,
+        out:"1 3\n2"
+      }]
+    }
+  ]
+},
+
+/* 24 ───────────────────────── ITERADORES ──────────────────────────────── */
+{
+  id:"iteradores", title:"Iteradores",
+  note:"Son como punteros que recorren contenedores. begin() apunta al primero; end() apunta DESPUÉS del último.",
+  concepts:[
+    {
+      name:"begin() / end()",
+      sig:"v.begin()  ·  v.end()",
+      desc:"begin() es el primer elemento; end() marca el final (no es un elemento).",
+      use:"Definir el rango sobre el que actúan sort, find, etc.",
+      when:"Casi todos los algoritmos de la STL los piden.",
+      rel:["rbegin","auto","++it"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    vector<int> v = {10, 20, 30};
+    auto it = v.begin();
+    cout << *it << "\n";       // 10 (* = valor apuntado)
+    it++;                      // avanza
+    cout << *it << "\n";       // 20
+    cout << *(v.end() - 1) << "\n";  // 30 (último)
+    return 0;
+}`,
+        out:"10\n20\n30"
+      }]
+    },
+    {
+      name:"Posición desde un iterador",
+      sig:"it - v.begin()  ·  distance(b, it)",
+      desc:"Restar begin() a un iterador de vector da su índice.",
+      use:"Saber en qué posición encontró algo find o lower_bound.",
+      when:"Tras una búsqueda, para usar el índice.",
+      rel:["find","lower_bound","distance"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    vector<int> v = {4, 8, 15, 16, 23};
+    auto it = find(v.begin(), v.end(), 16);
+    cout << it - v.begin() << "\n";   // 3
+    return 0;
+}`,
+        out:"3"
+      }]
+    },
+    {
+      name:"Borrar mientras recorres",
+      sig:"it = v.erase(it);  o erase-remove",
+      desc:"erase devuelve el iterador siguiente, evitando saltarte elementos.",
+      use:"Quitar elementos de un contenedor de forma segura.",
+      when:"Filtrar un vector/set durante el recorrido.",
+      rel:["remove_if","erase","set::erase"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    vector<int> v = {1, 2, 3, 4, 5, 6};
+    // idioma erase-remove: borra todos los pares
+    v.erase(remove_if(v.begin(), v.end(),
+            [](int x){ return x % 2 == 0; }), v.end());
+    for (int x : v) cout << x << ' ';
+    cout << "\n";
+    return 0;
+}`,
+        out:"1 3 5 "
+      }]
+    }
+  ]
+},
+
+/* 25 ───────────────────── ALGORITMOS ÚTILES ───────────────────────────── */
+{
+  id:"algoritmos", title:"Algoritmos útiles",
+  note:"Funciones de <algorithm> y <numeric> que ahorran código y bugs. Memorízalas: salen en casi todos los problemas.",
+  concepts:[
+    {
+      name:"max / min / max_element",
+      sig:"max(a,b) · min(a,b) · max_element(b,e)",
+      desc:"Máximo/mínimo de dos valores o del elemento mayor/menor de un rango.",
+      use:"Encontrar extremos sin bucles a mano.",
+      when:"Comparar, hallar el mayor de un vector, actualizar respuestas.",
+      rel:["minmax","clamp","accumulate"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    cout << max(3, 9) << "\n";   // 9
+    cout << min(3, 9) << "\n";   // 3
+
+    vector<int> v = {4, 1, 7, 2};
+    cout << *max_element(v.begin(), v.end()) << "\n";  // 7
+    cout << *min_element(v.begin(), v.end()) << "\n";  // 1
+    return 0;
+}`,
+        out:"9\n3\n7\n1"
+      }]
+    },
+    {
+      name:"__gcd / lcm",
+      sig:"__gcd(a, b)  ·  lcm(a, b)",
+      desc:"Máximo común divisor y mínimo común múltiplo (C++17).",
+      use:"Aritmética: simplificar fracciones, ciclos, divisibilidad.",
+      when:"Problemas de teoría de números.",
+      rel:["%","gcd","abs"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    cout << __gcd(12, 18) << "\n";   // 6
+    cout << lcm(4, 6)     << "\n";   // 12
+    return 0;
+}`,
+        out:"6\n12"
+      }]
+    },
+    {
+      name:"unique() (quitar repetidos seguidos)",
+      sig:"v.erase(unique(b,e), v.end());",
+      desc:"Elimina duplicados CONSECUTIVOS. Ordena antes para quitar todos.",
+      use:"Dejar elementos únicos en un vector ordenado.",
+      when:"Comprimir coordenadas, contar distintos.",
+      rel:["sort","set","erase"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    vector<int> v = {1, 3, 3, 2, 1, 2};
+    sort(v.begin(), v.end());                  // 1 1 2 2 3 3
+    v.erase(unique(v.begin(), v.end()), v.end());
+    for (int x : v) cout << x << ' ';          // 1 2 3
+    cout << "\n";
+    return 0;
+}`,
+        out:"1 2 3 "
+      }]
+    },
+    {
+      name:"next_permutation()",
+      sig:"next_permutation(b, e)",
+      desc:"Reordena al siguiente arreglo en orden lexicográfico; false si no hay más.",
+      use:"Generar todas las permutaciones de algo.",
+      when:"n pequeño (≤ 8-10): fuerza bruta sobre todos los órdenes.",
+      rel:["sort","prev_permutation"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    vector<int> v = {1, 2, 3};
+    do {
+        for (int x : v) cout << x;
+        cout << ' ';
+    } while (next_permutation(v.begin(), v.end()));
+    cout << "\n";
+    return 0;
+}`,
+        out:"123 132 213 231 312 321 "
+      }]
+    },
+    {
+      name:"swap / fill",
+      sig:"swap(a, b)  ·  fill(b, e, val)",
+      desc:"swap intercambia dos valores; fill rellena un rango con un valor.",
+      use:"Intercambiar variables; reiniciar un vector entero.",
+      when:"Ordenamientos manuales, limpiar estructuras entre casos.",
+      rel:["iota","memset","assign"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    int a = 1, b = 2;
+    swap(a, b);
+    cout << a << ' ' << b << "\n";   // 2 1
+
+    vector<int> v(4);
+    fill(v.begin(), v.end(), 7);
+    for (int x : v) cout << x << ' ';
+    cout << "\n";
+    return 0;
+}`,
+        out:"2 1\n7 7 7 7 "
+      }]
+    }
+  ]
+},
+
+/* 26 ─────────────────── COMPLEJIDAD (BIG O) ───────────────────────────── */
+{
+  id:"bigo", title:"Complejidad (Big O)",
+  note:"Mide cuánto crece el tiempo según el tamaño n. En CF, el límite suele ser ~10⁸ operaciones por segundo: úsalo para elegir tu algoritmo ANTES de programar.",
+  concepts:[
+    {
+      name:"¿Qué Big O cabe en el tiempo?",
+      sig:"≈10⁸ operaciones por segundo",
+      desc:"Mira el n del enunciado y descarta algoritmos que no quepan en 1-2 segundos.",
+      use:"Decidir qué enfoque puede pasar el límite de tiempo.",
+      when:"Antes de codear: relacionar n con la complejidad permitida.",
+      rel:["sort","binary_search","DP"],
+      examples:[{
+        label:"guía rápida (tabla mental)",
+        code:String.raw`// n máximo  ->  complejidad que suele caber
+//
+//  n <= 11        O(n!)        permutaciones
+//  n <= 25        O(2^n)       subconjuntos / bitmask
+//  n <= 500       O(n^3)       DP / Floyd-Warshall
+//  n <= 5000      O(n^2)       doble bucle
+//  n <= 1e5       O(n log n)   sort, set, map
+//  n <= 1e6       O(n)         lineal, two pointers
+//  n <= 1e18      O(log n)     binaria, exponenciación rápida
+//
+// Regla: ~1e8 operaciones por segundo.`,
+        out:"// (referencia para elegir algoritmo)"
+      }]
+    },
+    {
+      name:"O(n) vs O(n²)",
+      sig:"un bucle vs dos bucles anidados",
+      desc:"Un bucle simple es O(n); dos anidados, O(n²). Con n=10⁵, O(n²)=10¹⁰ es demasiado.",
+      use:"Reconocer cuándo un doble bucle te dará TLE.",
+      when:"Siempre que anides bucles sobre la entrada.",
+      rel:["two pointers","prefix sum","hashing"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    vector<int> v = {1, 2, 3, 4};
+
+    // O(n): una sola pasada -> suma total
+    long long suma = 0;
+    for (int x : v) suma += x;          // n pasos
+    cout << suma << "\n";               // 10
+
+    // O(n^2): todos los pares (crece muchísimo más rápido)
+    int pares = 0;
+    for (int i = 0; i < (int)v.size(); i++)
+        for (int j = i + 1; j < (int)v.size(); j++)
+            pares++;                    // n*(n-1)/2 pasos
+    cout << pares << "\n";              // 6
+    return 0;
+}`,
+        out:"10\n6"
+      }]
+    }
+  ]
+},
+
+/* 27 ─────────────────── TÉCNICAS DE CODEFORCES ────────────────────────── */
+{
+  id:"tecnicas", title:"Técnicas de Codeforces",
+  note:"Patrones que aparecen una y otra vez. Reconocerlos te hace resolver mucho más rápido.",
+  concepts:[
+    {
+      name:"Suma de prefijos",
+      sig:"pre[i] = pre[i-1] + a[i]",
+      desc:"Precalculas sumas acumuladas para responder la suma de cualquier rango en O(1).",
+      use:"Sumas de subarreglos sin recorrerlos cada vez.",
+      when:"Muchas consultas de suma sobre rangos [l, r].",
+      rel:["accumulate","two pointers","diferencias"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    vector<int> a = {2, 4, 1, 3, 5};   // índices 0..4
+    int n = a.size();
+    vector<long long> pre(n + 1, 0);
+    for (int i = 0; i < n; i++) pre[i + 1] = pre[i] + a[i];
+
+    // suma de a[1..3] = 4 + 1 + 3 = 8  (rango inclusivo)
+    int l = 1, r = 3;
+    cout << pre[r + 1] - pre[l] << "\n";   // 8
+    return 0;
+}`,
+        out:"8"
+      }]
+    },
+    {
+      name:"Dos punteros",
+      sig:"int l = 0, r = n - 1;",
+      desc:"Dos índices que se mueven por el arreglo (ordenado) para buscar pares.",
+      use:"Encontrar pares con cierta suma, ventanas, en O(n).",
+      when:"Arreglo ordenado y búsqueda de pares/subarreglos.",
+      rel:["sort","sliding window","binary_search"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    vector<int> v = {1, 3, 4, 6, 8};   // ordenado
+    int objetivo = 10, l = 0, r = v.size() - 1;
+    while (l < r) {
+        int s = v[l] + v[r];
+        if (s == objetivo) { cout << v[l] << "+" << v[r] << "\n"; break; }
+        else if (s < objetivo) l++;    // necesito más: muevo izquierda
+        else r--;                      // necesito menos: muevo derecha
+    }
+    return 0;
+}`,
+        out:"4+6"
+      }]
+    },
+    {
+      name:"Frecuencias con map",
+      sig:"map<int,int> freq; freq[x]++;",
+      desc:"Contar apariciones es la base de muchísimos problemas de CF.",
+      use:"Detectar mayoría, duplicados, elementos únicos.",
+      when:"Cuando la respuesta depende de cuántas veces aparece cada valor.",
+      rel:["map","unordered_map","count"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    vector<int> v = {4, 4, 2, 4, 7, 2};
+    map<int,int> freq;
+    for (int x : v) freq[x]++;
+
+    // elemento más frecuente
+    int mejor = -1, cant = 0;
+    for (auto [val, c] : freq)
+        if (c > cant) { cant = c; mejor = val; }
+    cout << mejor << " aparece " << cant << " veces\n";
+    return 0;
+}`,
+        out:"4 aparece 3 veces"
+      }]
+    },
+    {
+      name:"Aritmética modular",
+      sig:"(a * b) % MOD  con MOD = 1e9+7",
+      desc:"Los problemas grandes piden la respuesta módulo 1e9+7 para que quepa en long long.",
+      use:"Mantener números enormes acotados sin perder el resultado.",
+      when:"Conteos y combinatoria con \"imprime la respuesta módulo 1e9+7\".",
+      rel:["long long","const","overflow"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    const long long MOD = 1e9 + 7;
+    long long res = 1;
+    // 100000! sería gigante; el módulo lo mantiene manejable
+    for (int i = 1; i <= 20; i++)
+        res = (res * i) % MOD;        // aplica módulo en cada paso
+    cout << res << "\n";              // 20! mod (1e9+7)
+    return 0;
+}`,
+        out:"146326063"
+      }]
+    }
+  ]
+},
+
+/* 28 ─────────────────── BUENAS PRÁCTICAS ──────────────────────────────── */
+{
+  id:"buenas", title:"Buenas prácticas y nombres",
+  note:"Hábitos que evitan los errores más comunes y te ahorran tiempo de depuración en concursos.",
+  concepts:[
+    {
+      name:"Convenciones de nombres",
+      sig:"n, m, k · v, a · i, j · ans",
+      desc:"En CP los nombres son cortos por velocidad, pero consistentes y predecibles.",
+      use:"Escribir y leer rápido sin perderte en tu propio código.",
+      when:"Siempre. La consistencia reduce errores tontos.",
+      rel:["const","typedef","auto"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    int n = 5;             // n, m, k -> tamaños / cantidades
+    vector<int> a(n);      // a, v -> arreglos
+    long long ans = 0;     // ans / res -> la respuesta
+
+    for (int i = 0; i < n; i++) a[i] = i + 1;   // i, j -> índices
+    for (int i = 0; i < n; i++) ans += a[i];
+    cout << ans << "\n";   // 15
+    return 0;
+}`,
+        out:"15"
+      }]
+    },
+    {
+      name:"Evita el overflow",
+      sig:"long long ll = 1LL * a * b;",
+      desc:"Si multiplicas dos int grandes, el resultado se calcula como int y se daña. Fuerza long long.",
+      use:"Proteger productos y sumas grandes.",
+      when:"Multiplicaciones, sumas de muchos valores, factoriales.",
+      rel:["long long","const","MOD"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    int a = 100000, b = 100000;
+    long long malo = a * b;          // se calcula en int -> overflow
+    long long bien = 1LL * a * b;    // 1LL fuerza long long
+    cout << malo << "\n";
+    cout << bien << "\n";            // 10000000000
+    return 0;
+}`,
+        out:"1410065408\n10000000000"
+      }]
+    },
+    {
+      name:"Reiniciar entre casos",
+      sig:"while (t--) { /* limpia tus estructuras */ }",
+      desc:"En problemas con varios casos de prueba, olvidar limpiar variables es un bug clásico.",
+      use:"Que cada caso empiece desde cero.",
+      when:"Siempre que el problema diga \"t casos de prueba\".",
+      rel:["clear","assign","fill"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    int t = 3;                       // 3 casos de prueba
+    vector<int> entradas = {2, 5, 4};
+    int idx = 0;
+    while (t--) {
+        long long suma = 0;          // se reinicia en CADA caso
+        int n = entradas[idx++];
+        for (int i = 1; i <= n; i++) suma += i;
+        cout << "Caso: " << suma << "\n";
+    }
+    return 0;
+}`,
+        out:"Caso: 3\nCaso: 15\nCaso: 10"
+      }]
+    },
+    {
+      name:"Depurar con cerr",
+      sig:"cerr << \"debug: \" << x << \"\\n\";",
+      desc:"cerr imprime mensajes que no cuentan como salida del programa (útil para depurar).",
+      use:"Inspeccionar valores sin ensuciar la respuesta.",
+      when:"Cuando algo falla y necesitas ver variables intermedias.",
+      rel:["cout","assert","#ifdef"],
+      examples:[{
+        code:String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    int x = 42;
+    cerr << "debug x = " << x << "\n";   // va al error, no a la salida
+    cout << x * 2 << "\n";               // esta es la respuesta real
+    return 0;
+}`,
+        out:"84"
+      }]
+    }
+  ]
+}
+
+];
+
+</script>
+
+<script>
+/* =========================================================================
+   RENDER + INTERACCIÓN
+   ========================================================================= */
+const heroSnippet = String.raw`#include <bits/stdc++.h>
+using namespace std;
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+
+    int n = 5;
+    int total = 0;
+    for (int i = 1; i <= n; i++)
+        total += i;
+
+    cout << total << "\n";   // 15
+    return 0;
+}`;
+document.getElementById('heroCode').innerHTML = highlight(heroSnippet);
+
+const content = document.getElementById('content');
+const nav = document.getElementById('nav');
+let totalConcepts=0, totalExamples=0;
+
+function el(tag, cls, html){const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
+
+DATA.forEach((cat, ci)=>{
+  // nav
+  const a=el('a');a.href='#'+cat.id;a.dataset.cat=cat.id;
+  a.innerHTML='<span class="idx">'+String(ci+1).padStart(2,'0')+'</span>'+cat.title;
+  nav.appendChild(a);
+
+  // section
+  const sec=el('section','cat');sec.id=cat.id;
+  const head=el('div','cat-head');
+  head.innerHTML='<span class="num">'+String(ci+1).padStart(2,'0')+'</span><h2>'+cat.title+'</h2><span class="count">'+cat.concepts.length+' conceptos</span>';
+  sec.appendChild(head);
+  if(cat.note){const n=el('p','cat-note',cat.note);sec.appendChild(n);}
+
+  cat.concepts.forEach(c=>{
+    totalConcepts++;
+    const card=el('div','concept');
+    const searchText=(c.name+' '+(c.sig||'')+' '+(c.desc||'')+' '+(c.rel||[]).join(' ')+' '+cat.title).toLowerCase();
+    card.dataset.search=searchText;
+
+    const ch=el('div','c-head');
+    ch.innerHTML='<span class="tab"></span><span class="c-title">'+esc(c.name)+'</span>'+
+      (c.sig?'<span class="c-sig">'+esc(c.sig)+'</span>':'')+
+      '<span class="c-spacer"></span>'+
+      '<svg class="c-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 6 15 12 9 18"/></svg>';
+    ch.addEventListener('click',()=>card.classList.toggle('open'));
+    card.appendChild(ch);
+
+    const body=el('div','c-body');
+    let h='<p class="desc">'+esc(c.desc)+'</p>';
+    h+='<div class="meta">';
+    if(c.use)h+='<div class="meta-item"><span class="k">Para qué sirve</span><span class="v">'+esc(c.use)+'</span></div>';
+    if(c.when)h+='<div class="meta-item"><span class="k">Cuándo usarlo</span><span class="v">'+esc(c.when)+'</span></div>';
+    if(c.rel&&c.rel.length)h+='<div class="meta-item"><span class="k">Relacionadas</span><div class="rel">'+c.rel.map(r=>'<code>'+esc(r)+'</code>').join('')+'</div></div>';
+    h+='</div>';
+    body.innerHTML=h;
+
+    (c.examples||[]).forEach((ex,ei)=>{
+      totalExamples++;
+      const wrap=el('div','ex');
+      if((c.examples.length>1))wrap.appendChild(el('div','ex-label','Ejemplo '+(ei+1)+(ex.label?' · '+ex.label:'')));
+      else if(ex.label)wrap.appendChild(el('div','ex-label',ex.label));
+
+      const box=el('div','codebox');
+      const top=el('div','codebox-top');
+      top.innerHTML='<span class="lang"><i></i>C++</span>';
+      const copy=el('button','copy','<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copiar');
+      copy.addEventListener('click',()=>{
+        navigator.clipboard.writeText(ex.code).then(()=>{
+          copy.classList.add('done');copy.innerHTML='✓ Copiado';
+          setTimeout(()=>{copy.classList.remove('done');copy.innerHTML='<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copiar';},1400);
+        });
+      });
+      top.appendChild(copy);
+      box.appendChild(top);
+      const pre=el('pre');pre.innerHTML=highlight(ex.code);
+      box.appendChild(pre);
+      wrap.appendChild(box);
+
+      if(ex.out!=null){
+        const o=el('div','out');
+        o.innerHTML='<span class="ol">Salida</span>'+esc(ex.out);
+        wrap.appendChild(o);
+      }
+      body.appendChild(wrap);
+    });
+
+    card.appendChild(body);
+    sec.appendChild(card);
+  });
+  content.appendChild(sec);
+});
+
+document.getElementById('statCat').textContent=DATA.length;
+document.getElementById('statCon').textContent=totalConcepts;
+document.getElementById('statEx').textContent=totalExamples;
+
+/* ---------- Buscador ---------- */
+const search=document.getElementById('search');
+search.addEventListener('input',()=>{
+  const q=search.value.trim().toLowerCase();
+  let anyVisible=false;
+  document.querySelectorAll('.cat').forEach(sec=>{
+    let visibleInCat=0;
+    sec.querySelectorAll('.concept').forEach(card=>{
+      const match=!q||card.dataset.search.includes(q);
+      card.style.display=match?'':'none';
+      if(match){visibleInCat++;if(q)card.classList.add('open');}
+      else if(q)card.classList.remove('open');
+    });
+    sec.style.display=visibleInCat?'':'none';
+    if(visibleInCat)anyVisible=true;
+  });
+  let empty=document.getElementById('emptyState');
+  if(!anyVisible){
+    if(!empty){
+      empty=el('div','empty');empty.id='emptyState';
+      empty.innerHTML='<div class="big">∅</div><b>Sin resultados</b><br>No hay nada que coincida con tu búsqueda. Prueba con otro término, por ejemplo <code>sort</code>, <code>map</code> o <code>find</code>.';
+      content.appendChild(empty);
+    }
+    empty.style.display='';
+  }else if(empty){empty.style.display='none';}
+});
+// limpiar al borrar
+search.addEventListener('keydown',e=>{if(e.key==='Escape'){search.value='';search.dispatchEvent(new Event('input'));search.blur();}});
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();search.focus();search.select();}
+});
+
+/* ---------- Expandir / contraer todo ---------- */
+const expandBtn=document.getElementById('expandAll');
+let allOpen=false;
+expandBtn.addEventListener('click',()=>{
+  allOpen=!allOpen;
+  document.querySelectorAll('.concept').forEach(c=>{if(c.style.display!=='none')c.classList.toggle('open',allOpen);});
+  expandBtn.textContent=allOpen?'Contraer todo':'Expandir todo';
+});
+
+/* ---------- Scrollspy ---------- */
+const navLinks=[...document.querySelectorAll('.nav a')];
+const sections=[...document.querySelectorAll('.cat')];
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(en=>{
+    if(en.isIntersecting){
+      navLinks.forEach(l=>l.classList.toggle('active',l.dataset.cat===en.target.id));
+    }
+  });
+},{rootMargin:'-72px 0px -70% 0px'});
+sections.forEach(s=>io.observe(s));
+
+/* ---------- Menú móvil ---------- */
+const sidebar=document.getElementById('sidebar'),scrim=document.getElementById('scrim');
+document.getElementById('menuToggle').addEventListener('click',()=>{
+  sidebar.classList.toggle('open');scrim.classList.toggle('show');
+});
+scrim.addEventListener('click',()=>{sidebar.classList.remove('open');scrim.classList.remove('show');});
+nav.addEventListener('click',e=>{if(e.target.closest('a')){sidebar.classList.remove('open');scrim.classList.remove('show');}});
+</script>
+</body>
+</html>
